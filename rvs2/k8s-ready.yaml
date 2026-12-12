@@ -1,0 +1,176 @@
+# Use: kubectl -n student-28 apply -f k8s.yaml
+# Replace rvs-number:1.0 with an image accessible to your cluster (see README).
+# Database is temporary: deleting its Pod deletes the stored numbers.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rvs-db
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: rvs-db
+  template:
+    metadata:
+      labels:
+        app: rvs-db
+    spec:
+      containers:
+        - name: db
+          image: postgres:16-alpine
+          env:
+            - name: POSTGRES_DB
+              value: numbers
+            - name: POSTGRES_USER
+              value: numbers
+            - name: POSTGRES_PASSWORD
+              value: study-password
+          ports:
+            - containerPort: 5432
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-h", "127.0.0.1", "-U", "numbers", "-d", "numbers"]
+            initialDelaySeconds: 5
+            periodSeconds: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+      volumes:
+        - name: data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rvs-db
+spec:
+  selector:
+    app: rvs-db
+  ports:
+    - port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rvs-app
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: rvs-app
+  template:
+    metadata:
+      labels:
+        app: rvs-app
+    spec:
+      containers:
+        - name: app
+          image: docker.io/777shuffle777/rvs-number:1.1
+          imagePullPolicy: IfNotPresent
+          command: ["python", "app.py"]
+          env:
+            - name: APP_HOST
+              value: "0.0.0.0"
+            - name: APP_PORT
+              value: "8081"
+            - name: DB_HOST
+              value: rvs-db
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_NAME
+              value: numbers
+            - name: DB_USER
+              value: numbers
+            - name: DB_PASSWORD
+              value: study-password
+          ports:
+            - containerPort: 8081
+          readinessProbe:
+            tcpSocket:
+              port: 8081
+            periodSeconds: 3
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rvs-app
+spec:
+  selector:
+    app: rvs-app
+  ports:
+    - port: 8081
+      targetPort: 8081
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rvs-web
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: rvs-web
+  template:
+    metadata:
+      labels:
+        app: rvs-web
+    spec:
+      containers:
+        - name: web
+          image: docker.io/777shuffle777/rvs-number:1.1
+          imagePullPolicy: IfNotPresent
+          command: ["python", "web.py"]
+          env:
+            - name: WEB_HOST
+              value: "0.0.0.0"
+            - name: WEB_PORT
+              value: "8080"
+            - name: APP_URL
+              value: http://rvs-app:8081/process
+            - name: MAX_N
+              value: "1000"
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            tcpSocket:
+              port: 8080
+            periodSeconds: 3
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rvs-web
+spec:
+  selector:
+    app: rvs-web
+  ports:
+    - port: 8080
+      targetPort: 8080

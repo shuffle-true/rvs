@@ -1,0 +1,230 @@
+0000  12 c0              rjmp reset                             ; firmware.inc:9
+0002  55 c0              rjmp unexpected                        ; firmware.inc:10
+0004  54 c0              rjmp unexpected                        ; firmware.inc:11
+0006  53 c0              rjmp unexpected                        ; firmware.inc:12
+0008  52 c0              rjmp unexpected                        ; firmware.inc:13
+000A  51 c0              rjmp unexpected                        ; firmware.inc:14
+000C  6d c0              rjmp timer1_isr                        ; firmware.inc:15
+000E  8d c0              rjmp timer2_isr                        ; firmware.inc:16
+0010  4e c0              rjmp unexpected                        ; firmware.inc:17
+0012  4d c0              rjmp unexpected                        ; firmware.inc:18
+0014  4c c0              rjmp unexpected                        ; firmware.inc:19
+0016  e7 c0              rjmp rx_isr                            ; firmware.inc:20
+0018  ca c0              rjmp tx_isr                            ; firmware.inc:21
+001A  49 c0              rjmp unexpected                        ; firmware.inc:22
+001C  48 c0              rjmp unexpected                        ; firmware.inc:23
+001E  47 c0              rjmp unexpected                        ; firmware.inc:24
+0020  46 c0              rjmp unexpected                        ; firmware.inc:25
+0022  45 c0              rjmp unexpected                        ; firmware.inc:26
+0024  44 c0              rjmp unexpected                        ; firmware.inc:27
+0026  f8 94              cli                                    ; firmware.inc:30
+0028  11 24              clr r1                                 ; firmware.inc:31
+002A  04 e0              ldi r16, high(RAMEND)                  ; firmware.inc:32
+002C  0e bf              out SPH, r16                           ; firmware.inc:33
+002E  0f e5              ldi r16, low(RAMEND)                   ; firmware.inc:34
+0030  0d bf              out SPL, r16                           ; firmware.inc:35
+0032  a0 e6              ldi r26, 0x60                          ; firmware.inc:36
+0034  b0 e0              ldi r27, 0                             ; firmware.inc:37
+0036  2c e0              ldi r18, 12                            ; firmware.inc:38
+0038  1d 92              st X+, r1                              ; firmware.inc:40
+003A  2a 95              dec r18                                ; firmware.inc:41
+003C  e9 f7              brne clear_state                       ; firmware.inc:42
+003E  00 e4              ldi r16, 0x40                          ; firmware.inc:43
+0040  00 93 61 00        sts ACTIVE2, r16                       ; firmware.inc:44
+0044  e8 ee              ldi r30, low(default1*2)               ; firmware.inc:45
+0046  f1 e0              ldi r31, high(default1*2)              ; firmware.inc:46
+0048  a0 e0              ldi r26, low(CONFIG1)                  ; firmware.inc:47
+004A  b1 e0              ldi r27, high(CONFIG1)                 ; firmware.inc:48
+004C  31 d0              rcall init_config                      ; firmware.inc:49
+004E  ec ef              ldi r30, low(default2*2)               ; firmware.inc:50
+0050  f1 e0              ldi r31, high(default2*2)              ; firmware.inc:51
+0052  a0 e4              ldi r26, low(CONFIG2)                  ; firmware.inc:52
+0054  b1 e0              ldi r27, high(CONFIG2)                 ; firmware.inc:53
+0056  2c d0              rcall init_config                      ; firmware.inc:54
+0058  a0 e0              ldi r26, low(CONFIG1)                  ; firmware.inc:56
+005A  b1 e0              ldi r27, high(CONFIG1)                 ; firmware.inc:57
+005C  2f d0              rcall validate                         ; firmware.inc:58
+005E  00 23              tst r16                                ; firmware.inc:59
+0060  19 f1              breq boot_invalid                      ; firmware.inc:60
+0062  a0 e4              ldi r26, low(CONFIG2)                  ; firmware.inc:61
+0064  b1 e0              ldi r27, high(CONFIG2)                 ; firmware.inc:62
+0066  2a d0              rcall validate                         ; firmware.inc:63
+0068  00 23              tst r16                                ; firmware.inc:64
+006A  f1 f0              breq boot_invalid                      ; firmware.inc:65
+006C  10 bc              out UBRRH, r1                          ; firmware.inc:66
+006E  03 e0              ldi r16, UBRR_VALUE                    ; firmware.inc:67
+0070  09 b9              out UBRRL, r16                         ; firmware.inc:68
+0072  1b b8              out UCSRA, r1                          ; firmware.inc:69
+0074  06 e8              ldi r16, 0x86                          ; firmware.inc:70
+0076  00 bd              out UCSRC, r16                         ; firmware.inc:71
+0078  08 e0              ldi r16, 0x08                          ; firmware.inc:75
+007A  0a b9              out UCSRB, r16                         ; firmware.inc:77
+007C  06 e0              ldi r16, 0x06                          ; firmware.inc:78
+007E  07 bb              out DDRB, r16                          ; firmware.inc:79
+0080  00 e5              ldi r16, 0x50                          ; firmware.inc:80
+0082  0f bd              out TCCR1A, r16                        ; firmware.inc:81
+0084  1e bc              out TCCR1B, r1                         ; firmware.inc:82
+0086  1d bc              out TCNT1H, r1                         ; firmware.inc:83
+0088  1c bc              out TCNT1L, r1                         ; firmware.inc:84
+008A  0d e7              ldi r16, high(TIMER1_INTERVAL)         ; firmware.inc:85
+008C  0b bd              out OCR1AH, r16                        ; firmware.inc:86
+008E  00 e0              ldi r16, low(TIMER1_INTERVAL)          ; firmware.inc:87
+0090  0a bd              out OCR1AL, r16                        ; firmware.inc:88
+0092  0b eb              ldi r16, high(TIMER2_INTERVAL)         ; firmware.inc:89
+0094  09 bd              out OCR1BH, r16                        ; firmware.inc:90
+0096  00 e8              ldi r16, low(TIMER2_INTERVAL)          ; firmware.inc:91
+0098  08 bd              out OCR1BL, r16                        ; firmware.inc:92
+009A  08 e1              ldi r16, 0x18                          ; firmware.inc:93
+009C  08 bf              out TIFR, r16                          ; firmware.inc:94
+009E  09 bf              out TIMSK, r16                         ; firmware.inc:95
+00A0  01 e0              ldi r16, 1                             ; firmware.inc:96
+00A2  0e bd              out TCCR1B, r16                        ; firmware.inc:97
+00A4  78 94              sei                                    ; firmware.inc:98
+00A6  ff cf              rjmp main                              ; firmware.inc:117
+00A8  b8 9a              sbi DDRB, 0                            ; firmware.inc:120
+00AA  c0 9a              sbi 0x18, 0                            ; firmware.inc:121
+00AC  fd cf              rjmp boot_invalid                      ; firmware.inc:122
+00AE  18 95              reti                                   ; firmware.inc:124
+00B0  23 e1              ldi r18, 19                            ; firmware.inc:127
+00B2  05 91              lpm r16, Z+                            ; firmware.inc:129
+00B4  0d 93              st X+, r16                             ; firmware.inc:130
+00B6  2a 95              dec r18                                ; firmware.inc:131
+00B8  e1 f7              brne init_config_loop                  ; firmware.inc:132
+00BA  08 95              ret                                    ; firmware.inc:133
+00BC  1d 91              ld r17, X+                             ; firmware.inc:139
+00BE  2d 91              ld r18, X+                             ; firmware.inc:140
+00C0  3c 91              ld r19, X                              ; firmware.inc:141
+00C2  41 2f              mov r20, r17                           ; firmware.inc:142
+00C4  43 70              andi r20, 3                            ; firmware.inc:143
+00C6  71 f4              brne validation_bad                    ; firmware.inc:144
+00C8  32 30              cpi r19, 2                             ; firmware.inc:145
+00CA  60 f0              brlo validation_bad                    ; firmware.inc:146
+00CC  31 31              cpi r19, 17                            ; firmware.inc:147
+00CE  50 f4              brsh validation_bad                    ; firmware.inc:148
+00D0  43 2f              mov r20, r19                           ; firmware.inc:149
+00D2  44 0f              lsl r20                                ; firmware.inc:150
+00D4  33 0f              lsl r19                                ; firmware.inc:151
+00D6  33 0f              lsl r19                                ; firmware.inc:152
+00D8  33 0f              lsl r19                                ; firmware.inc:153
+00DA  43 0f              add r20, r19                           ; firmware.inc:154
+00DC  24 17              cp r18, r20                            ; firmware.inc:155
+00DE  10 f0              brlo validation_bad                    ; firmware.inc:156
+00E0  01 e0              ldi r16, 1                             ; firmware.inc:157
+00E2  08 95              ret                                    ; firmware.inc:158
+00E4  00 27              clr r16                                ; firmware.inc:160
+00E6  08 95              ret                                    ; firmware.inc:161
+00E8  0f 93              push r16                               ; firmware.inc:164
+00EA  0f b7              in r16, SREG                           ; firmware.inc:165
+00EC  0f 93              push r16                               ; firmware.inc:166
+00EE  1f 93              push r17                               ; firmware.inc:167
+00F0  2f 93              push r18                               ; firmware.inc:168
+00F2  3f 93              push r19                               ; firmware.inc:169
+00F4  af 93              push r26                               ; firmware.inc:170
+00F6  bf 93              push r27                               ; firmware.inc:171
+00F8  ef 93              push r30                               ; firmware.inc:172
+00FA  ff 93              push r31                               ; firmware.inc:173
+00FC  a0 91 60 00        lds r26, ACTIVE1                       ; firmware.inc:174
+0100  00 91 62 00        lds r16, PENDING1                      ; firmware.inc:175
+0104  00 23              tst r16                                ; firmware.inc:176
+0106  31 f0              breq timer1_active                     ; firmware.inc:177
+0108  00 e2              ldi r16, 0x20                          ; firmware.inc:178
+010A  a0 27              eor r26, r16                           ; firmware.inc:179
+010C  a0 93 60 00        sts ACTIVE1, r26                       ; firmware.inc:180
+0110  10 92 62 00        sts PENDING1, r1                       ; firmware.inc:181
+0114  b1 e0              ldi r27, 1                             ; firmware.inc:183
+0116  1d 91              ld r17, X+                             ; firmware.inc:184
+0118  2d 91              ld r18, X+                             ; firmware.inc:185
+011A  0a b5              in r16, OCR1AL                         ; firmware.inc:186
+011C  3b b5              in r19, OCR1AH                         ; firmware.inc:187
+011E  01 0f              add r16, r17                           ; firmware.inc:188
+0120  32 1f              adc r19, r18                           ; firmware.inc:189
+0122  3b bd              out OCR1AH, r19                        ; firmware.inc:190
+0124  0a bd              out OCR1AL, r16                        ; firmware.inc:191
+0126  2c d0              rcall enqueue_timer                    ; firmware.inc:192
+0128  20 c0              rjmp timer_restore                     ; firmware.inc:193
+012A  0f 93              push r16                               ; firmware.inc:195
+012C  0f b7              in r16, SREG                           ; firmware.inc:196
+012E  0f 93              push r16                               ; firmware.inc:197
+0130  1f 93              push r17                               ; firmware.inc:198
+0132  2f 93              push r18                               ; firmware.inc:199
+0134  3f 93              push r19                               ; firmware.inc:200
+0136  af 93              push r26                               ; firmware.inc:201
+0138  bf 93              push r27                               ; firmware.inc:202
+013A  ef 93              push r30                               ; firmware.inc:203
+013C  ff 93              push r31                               ; firmware.inc:204
+013E  a0 91 61 00        lds r26, ACTIVE2                       ; firmware.inc:205
+0142  00 91 63 00        lds r16, PENDING2                      ; firmware.inc:206
+0146  00 23              tst r16                                ; firmware.inc:207
+0148  31 f0              breq timer2_active                     ; firmware.inc:208
+014A  00 e2              ldi r16, 0x20                          ; firmware.inc:209
+014C  a0 27              eor r26, r16                           ; firmware.inc:210
+014E  a0 93 61 00        sts ACTIVE2, r26                       ; firmware.inc:211
+0152  10 92 63 00        sts PENDING2, r1                       ; firmware.inc:212
+0156  b1 e0              ldi r27, 1                             ; firmware.inc:214
+0158  1d 91              ld r17, X+                             ; firmware.inc:215
+015A  2d 91              ld r18, X+                             ; firmware.inc:216
+015C  08 b5              in r16, OCR1BL                         ; firmware.inc:217
+015E  39 b5              in r19, OCR1BH                         ; firmware.inc:218
+0160  01 0f              add r16, r17                           ; firmware.inc:219
+0162  32 1f              adc r19, r18                           ; firmware.inc:220
+0164  39 bd              out OCR1BH, r19                        ; firmware.inc:221
+0166  08 bd              out OCR1BL, r16                        ; firmware.inc:222
+0168  0b d0              rcall enqueue_timer                    ; firmware.inc:223
+016A  ff 91              pop r31                                ; firmware.inc:225
+016C  ef 91              pop r30                                ; firmware.inc:226
+016E  bf 91              pop r27                                ; firmware.inc:227
+0170  af 91              pop r26                                ; firmware.inc:228
+0172  3f 91              pop r19                                ; firmware.inc:229
+0174  2f 91              pop r18                                ; firmware.inc:230
+0176  1f 91              pop r17                                ; firmware.inc:231
+0178  0f 91              pop r16                                ; firmware.inc:232
+017A  0f bf              out SREG, r16                          ; firmware.inc:233
+017C  0f 91              pop r16                                ; firmware.inc:234
+017E  18 95              reti                                   ; firmware.inc:235
+0180  2d 91              ld r18, X+                             ; firmware.inc:239
+0182  e0 91 64 00        lds r30, TX_HEAD                       ; firmware.inc:240
+0186  00 91 65 00        lds r16, TX_TAIL                       ; firmware.inc:241
+018A  0e 1b              sub r16, r30                           ; firmware.inc:242
+018C  0a 95              dec r16                                ; firmware.inc:243
+018E  02 17              cp r16, r18                            ; firmware.inc:244
+0190  50 f0              brlo queue_full                        ; firmware.inc:245
+0192  f2 e0              ldi r31, 2                             ; firmware.inc:246
+0194  1d 91              ld r17, X+                             ; firmware.inc:248
+0196  10 83              st Z, r17                              ; firmware.inc:249
+0198  e3 95              inc r30                                ; firmware.inc:250
+019A  2a 95              dec r18                                ; firmware.inc:251
+019C  d9 f7              brne enqueue_timer_loop                ; firmware.inc:252
+019E  e0 93 64 00        sts TX_HEAD, r30                       ; firmware.inc:253
+01A2  55 9a              sbi UCSRB, 5                           ; firmware.inc:254
+01A4  08 95              ret                                    ; firmware.inc:255
+01A6  01 e0              ldi r16, 1                             ; firmware.inc:257
+01A8  00 93 69 00        sts TX_FAULT, r16                      ; firmware.inc:258
+01AC  08 95              ret                                    ; firmware.inc:259
+01AE  0f 93              push r16                               ; firmware.inc:262
+01B0  0f b7              in r16, SREG                           ; firmware.inc:263
+01B2  0f 93              push r16                               ; firmware.inc:264
+01B4  1f 93              push r17                               ; firmware.inc:265
+01B6  ef 93              push r30                               ; firmware.inc:266
+01B8  ff 93              push r31                               ; firmware.inc:267
+01BA  e0 91 65 00        lds r30, TX_TAIL                       ; firmware.inc:268
+01BE  00 91 64 00        lds r16, TX_HEAD                       ; firmware.inc:269
+01C2  e0 17              cp r30, r16                            ; firmware.inc:270
+01C4  41 f0              breq tx_empty                          ; firmware.inc:271
+01C6  f2 e0              ldi r31, 2                             ; firmware.inc:272
+01C8  10 81              ld r17, Z                              ; firmware.inc:273
+01CA  1c b9              out UDR, r17                           ; firmware.inc:274
+01CC  e3 95              inc r30                                ; firmware.inc:275
+01CE  e0 93 65 00        sts TX_TAIL, r30                       ; firmware.inc:276
+01D2  e0 17              cp r30, r16                            ; firmware.inc:277
+01D4  09 f4              brne tx_done                           ; firmware.inc:278
+01D6  55 98              cbi UCSRB, 5                           ; firmware.inc:280
+01D8  ff 91              pop r31                                ; firmware.inc:282
+01DA  ef 91              pop r30                                ; firmware.inc:283
+01DC  1f 91              pop r17                                ; firmware.inc:284
+01DE  0f 91              pop r16                                ; firmware.inc:285
+01E0  0f bf              out SREG, r16                          ; firmware.inc:286
+01E2  0f 91              pop r16                                ; firmware.inc:287
+01E4  18 95              reti                                   ; firmware.inc:288
+01E6  18 95              reti                                   ; firmware.inc:326
+01E8  00 7d 06 70 69 6e 67 0d 0a 00 00 00 00 00 00 00 00 00 00 00 .db low(TIMER1_INTERVAL), high(TIMER1_INTERVAL), 6, "ping", 13, 10, 0,0,0,0,0,0,0,0,0,0,0 ; firmware.inc:643
+01FC  80 bb 06 70 6f 6e 67 0d 0a 00 00 00 00 00 00 00 00 00 00 00 .db low(TIMER2_INTERVAL), high(TIMER2_INTERVAL), 6, "pong", 13, 10, 0,0,0,0,0,0,0,0,0,0,0 ; firmware.inc:645
